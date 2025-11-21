@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Capítulo 7: Redes y Tecnologías</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- TEMA: INFRAESTRUCTURA GLOBAL (Cyan/Teal & Dark Blue) --- */
+        :root {
+            --net-teal: #06b6d4;
+            --net-dark: #0f172a;
+            --net-light: #f0f9ff;
+            --fiber-glow: #38bdf8;
+            --alert: #ef4444;
+            --success: #10b981;
+            --text: #334155;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f1f5f9;
+            color: var(--text);
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        /* --- HEADER ESTILO CLARO (Consistente con Cap. 6) --- */
+        header {
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%); 
+            color: var(--net-dark);
+            padding: 3rem 1rem;
+            text-align: center;
+            border-bottom: 4px solid var(--net-teal);
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        header h1 { 
+            margin: 0; 
+            font-size: 2.5rem; 
+            letter-spacing: 1px; 
+            text-transform: uppercase;
+            font-weight: 900;
+            color: #000000;
+        }
+        
+        header .subtitle { 
+            font-family: 'Courier New', monospace; 
+            color: var(--net-teal);
+            margin-top: 10px; 
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* --- NAV --- */
+        nav {
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+        }
+        nav a {
+            padding: 1rem 1.5rem;
+            text-decoration: none;
+            color: var(--net-dark);
+            font-weight: bold;
+            border-bottom: 3px solid transparent;
+            transition: 0.3s;
+        }
+        nav a:hover, nav a.active {
+            background-color: #ecfeff;
+            border-bottom-color: var(--net-teal);
+            color: var(--net-teal);
+        }
+
+        .container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; }
+
+        section {
+            background: white;
+            border-radius: 12px;
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 6px solid var(--net-teal);
+            scroll-margin-top: 80px;
+        }
+
+        h2 { color: var(--net-dark); margin-top: 0; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+        h3 { color: #0891b2; margin-top: 2rem; }
+
+        /* --- COMPONENTE: COMPARADOR DE REDES (HFC vs GPON) --- */
+        .network-switch-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 2rem 0;
+        }
+
+        .switch-controls {
+            display: flex;
+            gap: 10px;
+            background: #e2e8f0;
+            padding: 5px;
+            border-radius: 30px;
+            margin-bottom: 20px;
+        }
+
+        .switch-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            background: transparent;
+            color: #64748b;
+        }
+
+        .switch-btn.active {
+            background: white;
+            color: var(--net-teal);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .diagram-box {
+            width: 100%;
+            height: 250px;
+            background: #1e293b;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            box-sizing: border-box;
+        }
+
+        /* Estilos Diagrama */
+        .node {
+            width: 60px; height: 60px;
+            background: #334155;
+            border: 2px solid #fff;
+            border-radius: 8px;
+            display: grid; place-items: center;
+            color: white; font-size: 24px;
+            z-index: 2;
+            position: relative;
+        }
+        
+        .cable-line {
+            position: absolute;
+            height: 4px;
+            background: #475569;
+            width: 80%;
+            left: 10%;
+            z-index: 1;
+            transition: background 0.5s;
+        }
+
+        .amplifier {
+            width: 0; height: 0;
+            border-left: 15px solid #f59e0b;
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            position: absolute;
+            left: 50%;
+            z-index: 3;
+        }
+
+        .splitter {
+            width: 20px; height: 20px;
+            background: var(--net-teal);
+            transform: rotate(45deg);
+            position: absolute;
+            left: 50%;
+            z-index: 3;
+            box-shadow: 0 0 10px var(--net-teal);
+        }
+
+        .desc-text {
+            margin-top: 15px;
+            background: #f0f9ff;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--net-teal);
+            width: 100%;
+        }
+
+        /* --- ANIMACIÓN ANILLO SONET (Self-Healing) --- */
+        .ring-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 2rem auto;
+        }
+
+        .ring-path {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            border: 4px solid #cbd5e1; /* Fibra inactiva/backup */
+            position: absolute;
+            top: 0; left: 0;
+            box-sizing: border-box;
+        }
+
+        .ring-active {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            border: 4px solid var(--success); /* Fibra activa */
+            position: absolute;
+            top: 0; left: 0;
+            box-sizing: border-box;
+            clip-path: circle(100%);
+            transition: border-color 0.5s, transform 0.5s;
+        }
+
+        .ring-node {
+            width: 40px; height: 40px;
+            background: var(--net-dark);
+            color: white;
+            border-radius: 50%;
+            display: grid; place-items: center;
+            position: absolute;
+            z-index: 10;
+            font-weight: bold;
+        }
+
+        /* Posiciones Nodos */
+        .rn1 { top: -20px; left: 130px; } /* Norte */
+        .rn2 { top: 130px; right: -20px; } /* Este */
+        .rn3 { bottom: -20px; left: 130px; } /* Sur */
+        .rn4 { top: 130px; left: -20px; } /* Oeste */
+
+        .cut-marker {
+            position: absolute;
+            font-size: 2rem;
+            color: var(--alert);
+            top: 30px; right: 30px;
+            display: none;
+            animation: pulse 1s infinite;
+        }
+
+        /* --- CARD GLOBALES --- */
+        .global-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .global-card {
+            background: linear-gradient(145deg, #1e293b, #0f172a);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        .global-card i {
+            position: absolute;
+            right: -20px;
+            bottom: -20px;
+            font-size: 8rem;
+            opacity: 0.1;
+            color: white;
+        }
+
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+        @keyframes flow { 0% { background-position: 0 0; } 100% { background-position: 50px 0; } }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .diagram-box { height: 200px; padding: 0 10px; }
+            .ring-container { width: 250px; height: 250px; }
+            .rn1 { left: 105px; } .rn2 { top: 105px; } .rn3 { left: 105px; } .rn4 { top: 105px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1><i class="fa-solid fa-globe"></i> Redes Ópticas</h1>
+        <p class="subtitle">Capítulo 7: HFC, GPON, SONET y Redes Interoceánicas</p>
+    </header>
+
+    <nav>
+        <a href="#hfc-gpon">7.1/7.2 HFC vs GPON</a>
+        <a href="#sonet">7.3 SONET/SDH</a>
+        <a href="#gmpls">7.4 GMPLS</a>
+        <a href="#interoceanica">7.5 Interoceánicas</a>
+    </nav>
+
+    <div class="container">
+
+        <!-- 7.1 y 7.2 COMPARADOR DE ACCESO -->
+        <section id="hfc-gpon">
+            <h2>7.1 y 7.2 Redes de Acceso: La Última Milla</h2>
+            <p>El desafío más grande es llegar al usuario final. Aquí comparamos las dos tecnologías dominantes: <strong>HFC</strong> (Televisión por cable modernizada) y <strong>PON</strong> (Fibra óptica pura).</p>
+
+            <div class="network-switch-container">
+                <div class="switch-controls">
+                    <button class="switch-btn active" onclick="switchNetwork('hfc')">7.1 Red HFC</button>
+                    <button class="switch-btn" onclick="switchNetwork('gpon')">7.2 Red GPON</button>
+                </div>
+
+                <div class="diagram-box">
+                    <!-- Nodo Central (ISP) -->
+                    <div class="node" style="border-color: #f59e0b;">
+                        <i class="fa-solid fa-server"></i>
+                    </div>
+
+                    <!-- Cable Central -->
+                    <div class="cable-line" id="mainCable"></div>
+
+                    <!-- Elemento Central (Amp vs Splitter) -->
+                    <div id="centerElement" class="amplifier"></div>
+
+                    <!-- Usuario -->
+                    <div class="node" style="background: #fff; color: #333; border: none;">
+                        <i class="fa-solid fa-house-signal"></i>
+                    </div>
+                </div>
+
+                <div class="desc-text" id="networkDesc">
+                    <strong>Red HFC (Híbrido Fibra-Coaxial):</strong> La fibra llega hasta un nodo en el barrio. Desde ahí, sale cable coaxial (cobre) hacia las casas. Requiere <strong>amplificadores eléctricos</strong> en el camino, lo que genera ruido y consume energía.
+                </div>
+            </div>
+        </section>
+
+        <!-- 7.3 SONET/SDH (ANILLO) -->
+        <section id="sonet">
+            <h2>7.3 Redes SONET / SDH (Transporte)</h2>
+            <p>Para el transporte metropolitano y nacional, la confiabilidad es clave. SDH usa topología de <strong>Anillo</strong>. Si se corta la fibra, la red "sana" sola.</p>
+
+            <div style="text-align: center;">
+                <button class="switch-btn active" style="background: var(--alert); color: white;" onclick="cutFiber()">
+                    <i class="fa-solid fa-scissors"></i> SIMULAR CORTE DE FIBRA
+                </button>
+                <button class="switch-btn" onclick="repairFiber()">
+                    <i class="fa-solid fa-wrench"></i> REPARAR
+                </button>
+            </div>
+
+            <div class="ring-container">
+                <!-- Anillo de Respaldo (Gris) -->
+                <div class="ring-path"></div>
+                
+                <!-- Anillo Activo (Verde -> Rojo al cortar) -->
+                <div class="ring-active" id="activeRing"></div>
+                
+                <!-- Nodos -->
+                <div class="ring-node rn1">A</div>
+                <div class="ring-node rn2">B</div>
+                <div class="ring-node rn3">C</div>
+                <div class="ring-node rn4">D</div>
+
+                <!-- Marcador de Corte -->
+                <div class="cut-marker" id="cutIcon"><i class="fa-solid fa-bolt"></i></div>
+            </div>
+
+            <p id="ringStatus" style="text-align: center; font-weight: bold; color: var(--success);">
+                ESTADO: Red Normal (Tráfico por ruta principal)
+            </p>
+        </section>
+
+        <!-- 7.4 GMPLS -->
+        <section id="gmpls">
+            <h2>7.4 GMPLS (Generalized MPLS)</h2>
+            <div style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap;">
+                <div style="flex: 1; min-width: 300px;">
+                    <p>GMPLS es la evolución inteligente del control de red. Permite a los routers no solo conmutar paquetes (IP), sino también conmutar:</p>
+                    <ul class="fa-ul">
+                        <li><span class="fa-li"><i class="fa-solid fa-check" style="color: var(--net-teal);"></i></span>Slots de Tiempo (TDM)</li>
+                        <li><span class="fa-li"><i class="fa-solid fa-check" style="color: var(--net-teal);"></i></span>Longitudes de Onda (Lambdas)</li>
+                        <li><span class="fa-li"><i class="fa-solid fa-check" style="color: var(--net-teal);"></i></span>Fibras físicas enteras</li>
+                    </ul>
+                </div>
+                <div style="background: var(--net-dark); padding: 20px; border-radius: 8px; color: white; text-align: center; width: 200px;">
+                    <i class="fa-solid fa-traffic-light fa-3x" style="color: var(--net-teal);"></i>
+                    <p><strong>Plano de Control Unificado</strong></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7.5 INTEROCEÁNICAS -->
+        <section id="interoceanica">
+            <h2>7.5 Redes de Fibra Interoceánica</h2>
+            <p>La columna vertebral de Internet. Cables submarinos que cruzan océanos llevando Terabits de información.</p>
+
+            <div class="global-grid">
+                <div class="global-card">
+                    <i class="fa-solid fa-water"></i>
+                    <h3><i class="fa-solid fa-shield-halved"></i> Protección</h3>
+                    <p>Los cables tienen capas de acero y polietileno para resistir mordeduras de tiburones, anclas de barcos y la presión abisal.</p>
+                </div>
+                <div class="global-card" style="background: linear-gradient(145deg, #0891b2, #0e7490);">
+                    <i class="fa-solid fa-bolt"></i>
+                    <h3><i class="fa-solid fa-plug"></i> Alimentación</h3>
+                    <p>Llevan un conductor de cobre interno para alimentar los amplificadores (repetidores) que están en el fondo del mar cada 50-100 km.</p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <footer style="background: var(--net-dark); color: white; text-align: center; padding: 2rem; margin-top: 3rem; border-top: 4px solid var(--net-teal);">
+        <p>Ingeniería en Redes y Telecomunicaciones</p>
+        <p style="font-size: 0.9rem; opacity: 0.7;">Curso Completo Finalizado</p>
+    </footer>
+
+    <script>
+        // --- LOGICA HFC vs GPON ---
+        function switchNetwork(type) {
+            const btns = document.querySelectorAll('.switch-controls .switch-btn');
+            const cable = document.getElementById('mainCable');
+            const element = document.getElementById('centerElement');
+            const desc = document.getElementById('networkDesc');
+
+            btns.forEach(b => b.classList.remove('active'));
+
+            if (type === 'hfc') {
+                btns[0].classList.add('active');
+                // Estilo Coaxial
+                cable.style.background = '#475569'; // Gris oscuro
+                cable.style.height = '6px';
+                // Elemento Amplificador
+                element.className = 'amplifier';
+                element.style.background = 'transparent';
+                element.style.boxShadow = 'none';
+                
+                desc.innerHTML = "<strong>Red HFC (Híbrido Fibra-Coaxial):</strong> Usa fibra hasta el nodo y cable coaxial de cobre hasta el usuario. Requiere <strong>amplificadores activos</strong> (triángulos naranjas) que consumen energía y generan ruido.";
+            } else {
+                btns[1].classList.add('active');
+                // Estilo Fibra
+                cable.style.background = '#06b6d4'; // Cyan brillante
+                cable.style.height = '2px';
+                cable.style.boxShadow = '0 0 10px #06b6d4';
+                // Elemento Splitter
+                element.className = 'splitter';
+                
+                desc.innerHTML = "<strong>Red GPON (Gigabit Passive Optical Network):</strong> Fibra pura hasta el hogar (FTTH). Usa <strong>Splitters Pasivos</strong> (prismas) que no consumen electricidad. Es más eficiente, inmune a ruido y ofrece mayor velocidad.";
+            }
+        }
+
+        // --- LOGICA ANILLO SONET ---
+        function cutFiber() {
+            const ring = document.getElementById('activeRing');
+            const icon = document.getElementById('cutIcon');
+            const status = document.getElementById('ringStatus');
+
+            // Simular Corte
+            icon.style.display = 'block';
+            ring.style.borderColor = '#ef4444'; // Rojo
+            // Efecto visual de cambio de ruta (Clip path o rotacion simulada)
+            ring.style.transform = 'rotate(180deg)';
+            
+            status.innerHTML = "⚠️ ALERTA: Corte detectado. Tráfico redirigido por anillo de protección (Backup) <50ms.";
+            status.style.color = "#ef4444";
+        }
+
+        function repairFiber() {
+            const ring = document.getElementById('activeRing');
+            const icon = document.getElementById('cutIcon');
+            const status = document.getElementById('ringStatus');
+
+            icon.style.display = 'none';
+            ring.style.borderColor = '#10b981'; // Verde
+            ring.style.transform = 'rotate(0deg)';
+
+            status.innerHTML = "ESTADO: Red Normal (Tráfico por ruta principal)";
+            status.style.color = "#10b981";
+        }
+    </script>
+
+</body>
+</html>
